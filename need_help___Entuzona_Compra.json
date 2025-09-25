@@ -1,0 +1,274 @@
+{
+  "name": "need_help - Entuzona Compra",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "9b411065-a20b-4d56-84cd-cc82571cf707",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Execute Workflow Trigger').item.json.domain }}/api/v4/tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{  \nJSON.stringify([{\n  \"text\": `No sé qué responder: ${$('Execute Workflow Trigger').item.json.query}`,\n  \"responsible_user_id\": $json.responsible_user_id,\n  \"complete_till\": Math.ceil(Date.now()/1000) ,\n\"entity_type\": $('Execute Workflow Trigger').item.json.entity_type + \"s\",\n\"entity_id\": +$('Execute Workflow Trigger').item.json.entity_id\n}])\n}}",
+        "options": {}
+      },
+      "id": "aad5053d-fb42-43b0-aa07-391866dfa18a",
+      "name": "set_task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        -100
+      ],
+      "credentials": {
+        "oAuth2Api": {
+          "id": "wuuHsT2gNykhq6co",
+          "name": "Kommo - Entuzona"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Execute Workflow Trigger').item.json.domain }}/api/v4/{{ $('Execute Workflow Trigger').item.json.entity_type }}s",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ \nJSON.stringify([{\n  id: $('Execute Workflow Trigger').item.json.entity_id,\ntags_to_add: [{\nname: \"stop_ai\"\n}]\n}])\n}}",
+        "options": {}
+      },
+      "id": "52752ded-ab7f-48f3-b99c-23457f30529d",
+      "name": "add tag",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "oAuth2Api": {
+          "id": "wuuHsT2gNykhq6co",
+          "name": "Kommo - Entuzona"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Execute Workflow Trigger').item.json.domain }}/api/v4/leads",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=[{\"id\":{{ $('Execute Workflow Trigger').item.json.entity_id }},\"status_id\":87111467}]",
+        "options": {}
+      },
+      "id": "d9b9d9b9-636b-45a6-aeb7-5a0cda028a9c",
+      "name": "change_status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        0
+      ],
+      "credentials": {
+        "oAuth2Api": {
+          "id": "wuuHsT2gNykhq6co",
+          "name": "Kommo - Entuzona"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        680,
+        0
+      ],
+      "id": "9ba0f200-a053-4d1a-b408-58d9fac2c6be",
+      "name": "Wait",
+      "webhookId": "d7681147-e37d-432f-b7ed-0a6693487caa"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Execute Workflow Trigger').item.json.domain }}/api/v4/leads/{{ $('Execute Workflow Trigger').item.json.entity_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        -100
+      ],
+      "id": "11067404-5f5b-43a6-b7df-7fa25d7b152e",
+      "name": "Info lead",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "wuuHsT2gNykhq6co",
+          "name": "Kommo - Entuzona"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n\n// item.json.data es un string con el JSON\n\nconst parsedData = JSON.parse(item.json.data);\n\n\n// Devuelve el objeto JSON ya parseado\n\nreturn {\n\njson: parsedData\n\n};\n\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -100
+      ],
+      "id": "dd87c56d-f80b-4576-a818-b6df2231cdd1",
+      "name": "Code"
+    }
+  ],
+  "pinData": {
+    "Execute Workflow Trigger": [
+      {
+        "json": {
+          "query": "Cliente interesado en agendar visita para el inmueble en Pasadena de 116m2 en $830 Millones. Nombre: Migu. Tiempo para concretar la compra: una semana. No necesita crédito ni vender propiedad.",
+          "domain": "https://entuzonacolombia.amocrm.com",
+          "entity_id": 3866334,
+          "entity_type": "lead"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "add tag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set_task": {
+      "main": [
+        []
+      ]
+    },
+    "change_status": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "add tag": {
+      "main": [
+        [
+          {
+            "node": "change_status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Info lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Info lead": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "set_task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "cb4dc45e-a642-4813-8129-30f8af8b5d98",
+  "meta": {
+    "instanceId": "570f4b5adc6c03d58444393562d7eee6410272a2675c87977b52fcbee87f44e5"
+  },
+  "id": "HOp4TylxZNSemCrn",
+  "tags": []
+}
